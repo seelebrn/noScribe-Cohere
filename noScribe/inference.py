@@ -41,8 +41,11 @@ def _never_cancel() -> bool:
 
 
 LOCAL_WHISPER_BACKEND = "local-whisper"
+LOCAL_COHERE_BACKEND = "local-cohere"
 LOCAL_DIARIZATION_BACKEND = "local-pyannote"
 LOCAL_NEMOTRON_BACKEND = "local-nemotron"
+# Local transcription backends whose workers support the per-job CPU retry.
+LOCAL_TRANSCRIPTION_BACKENDS = frozenset({LOCAL_WHISPER_BACKEND, LOCAL_COHERE_BACKEND})
 
 
 @dataclass
@@ -352,17 +355,36 @@ class LocalInferenceBackend:
             "diarization": request.diarization.to_mapping() if request.diarization is not None else None,
             "extensions": request.extensions,
         }
+        return self.run_transcription_worker(
+            whisper_proc_entrypoint, worker_args,
+            on_segment=on_segment, on_log=on_log, on_status=on_status,
+            on_progress=on_progress, is_cancelled=is_cancelled,
+        )
 
+    def run_transcription_worker(
+        self,
+        entrypoint,
+        worker_args: dict,
+        on_segment: Callable[[TranscriptionSegment], None],
+        on_log: LogCallback = _ignore_log,
+        on_status: StatusCallback = _ignore_status,
+        on_progress: TranscriptionProgressCallback = _ignore_transcription_progress,
+        is_cancelled: CancelCallback = _never_cancel,
+    ) -> TranscriptionInfo:
+        """Run one transcription worker that speaks the local worker protocol.
+
+        Shared by every bundled transcription plugin."""
+        self._cancel_event.clear()
         context = mp.get_context("spawn")
         result_queue = context.Queue()
         process = context.Process(
-            target=whisper_proc_entrypoint,
+            target=entrypoint,
             args=(worker_args, result_queue),
         )
         process.start()
         self._set_active(process, result_queue)
         info = {}
-        worker_state = {'device': 'cpu' if worker_args['device'] == 'cpu' else None,
+        worker_state = {'device': 'cpu' if worker_args.get('device') == 'cpu' else None,
                         'stage': 'starting'}
 
         try:

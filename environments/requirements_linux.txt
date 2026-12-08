@@ -15,5 +15,5 @@ PyYAML
 soundfile
 uvicorn>=0.30,<1
 librosa>=0.11
-transformers>=5.18
+transformers>=5.27  # 5.27 adds Cohere Transcribe 2 (cohere_asr_v2)
 sentencex>=1.0.36

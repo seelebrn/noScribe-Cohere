@@ -19,9 +19,9 @@ Cohere is tested in both of its transcript modes: `verbatim` (keeps hesitations)
 python -m venv .venv-bench
 .\.venv-bench\Scripts\activate
 pip install -r benchmark\requirements-bench.txt
-pip install "transformers @ git+https://github.com/huggingface/transformers"
-```n
-Don't add the `[torch,audio]` extras to the transformers install: they replace the CUDA build of torch with a CPU-only one.
+```
+
+`requirements-bench.txt` installs `transformers>=5.27`, the first release with Cohere Transcribe 2.0. Don't add the `[torch,audio]` extras to the transformers install: they replace the CUDA build of torch with a CPU-only one.
 
 On a machine without an NVIDIA GPU, change the index URL in `requirements-bench.txt` to
 `https://download.pytorch.org/whl/cpu` and run with `--devices cpu`.

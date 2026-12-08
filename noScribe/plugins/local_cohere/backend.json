@@ -1,0 +1,16 @@
+{
+  "id": "local-cohere",
+  "name": "Local Cohere Transcribe",
+  "version": "1.0.0",
+  "protocol_version": 1,
+  "engine": "cohere-transcribe",
+  "execution": {
+    "type": "builtin",
+    "adapter": "local-cohere"
+  },
+  "capabilities": [
+    "transcription",
+    "word_timestamps",
+    "multilingual"
+  ]
+}

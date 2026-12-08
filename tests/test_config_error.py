@@ -240,6 +240,9 @@ def _run_main_import(
         capture_output=True,
         text=True,
         cwd=REPO,
+        # conftest sets NOSCRIBE_CONFIG_DIR, which would win over the
+        # appdirs redirection above.
+        env={k: v for k, v in os.environ.items() if k != "NOSCRIBE_CONFIG_DIR"},
     )
 
 

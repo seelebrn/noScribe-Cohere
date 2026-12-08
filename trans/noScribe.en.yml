@@ -137,6 +137,10 @@ en:
     To always use CPU, set %{option}: true in config.yml.
   vad: 'Voice activity detection...'
   language_detect: 'Detected language "%{lang}" with probability %{prob}'
+  cohere_using: 'Cohere Transcribe: using %{model} on %{device}.'
+  cohere_auto_nano: 'No GPU with enough memory was found, so the lighter Nano model is used. It is much faster on a CPU and almost as accurate.'
+  cohere_download: 'Downloading %{model} (about %{size}) from Hugging Face. This happens only once; your audio is not uploaded.'
+  cohere_download_done: 'Model download complete.'
   server_queue_wait: 'Waiting for server slot (position %{position})'
   language_en_only: 'Note that the AI model selected for transcription is English-only.'
 

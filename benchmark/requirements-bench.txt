@@ -13,8 +13,7 @@ soundfile
 jiwer
 PyYAML
 psutil
-# Cohere Transcribe 2.0 support is on transformers' main branch (not yet in a release
-# at the time of writing). Install it separately:
-#   pip install "transformers @ git+https://github.com/huggingface/transformers"
-# (without the [torch,audio] extras: they would replace the CUDA torch with a CPU build)
+# 5.27 is the first release with Cohere Transcribe 2.0. No [torch,audio] extras:
+# they would replace the CUDA torch with a CPU build.
+transformers>=5.27
 pyarrow  # reading SUMM-RE parquet files

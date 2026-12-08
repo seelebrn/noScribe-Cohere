@@ -71,6 +71,9 @@ def test_startup_reads_manual_cpu_overrides_and_defaults(tmp_path, config_text, 
         print(m.force_whisper_cpu, m.force_pyannote_cpu)
     """)
     result = subprocess.run([sys.executable, "-c", child], capture_output=True,
-                            text=True, cwd=os.getcwd())
+                            text=True, cwd=os.getcwd(),
+                            # conftest's NOSCRIBE_CONFIG_DIR would win over appdirs
+                            env={k: v for k, v in os.environ.items()
+                                 if k != "NOSCRIBE_CONFIG_DIR"})
     assert result.returncode == 0, result.stderr
     assert result.stdout.split()[-2:] == expected

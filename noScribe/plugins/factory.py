@@ -7,6 +7,8 @@ from typing import Mapping
 from pathlib import Path
 
 from ..inference import InferenceWorkerError, LocalInferenceBackend, LocalWorkerSettings
+from .local_cohere import LocalCoherePlugin
+from .local_cohere.settings import CohereWorkerSettings
 from .local_nemotron import LocalNemotronPlugin
 from .local_nemotron.settings import NemotronWorkerSettings
 from .local_whisper import LocalWhisperPlugin
@@ -35,6 +37,7 @@ def create_builtin_registry(
     settings_dir: Path | None = None,
     *,
     nemotron_defaults: NemotronWorkerSettings | None = None,
+    cohere_models_dir: Path | None = None,
 ) -> BackendRegistry:
     """Create the registry without treating built-ins as special at runtime."""
     store = PluginSettingsStore(settings_dir) if settings_dir is not None else None
@@ -56,8 +59,21 @@ def create_builtin_registry(
     nemotron_settings = NemotronWorkerSettings.from_mapping(
         store.load("local-nemotron") if store else {}, defaults=nemotron_defaults,
     )
+    # Cohere inherits the machine-wide worker defaults of Whisper (forced CPU,
+    # CPU threads, VAD threshold); its own settings file takes precedence.
+    cohere_settings = CohereWorkerSettings.from_mapping(
+        store.load("local-cohere") if store else {},
+        defaults=CohereWorkerSettings(
+            device=whisper_settings.device,
+            cpu_threads=whisper_settings.cpu_threads,
+            vad_threshold=whisper_settings.vad_threshold,
+        ),
+    )
+    if cohere_models_dir is None and settings_dir is not None:
+        cohere_models_dir = Path(settings_dir).parent / "cohere_models"
     return BackendRegistry([
         LocalWhisperPlugin(host, whisper_models, settings_store=store),
+        LocalCoherePlugin(host, cohere_models_dir, settings=cohere_settings, settings_store=store),
         LocalNemotronPlugin(host, settings=nemotron_settings, settings_store=store),
     ])
 

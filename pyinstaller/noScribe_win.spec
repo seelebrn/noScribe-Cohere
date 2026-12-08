@@ -31,7 +31,7 @@ noScribe_datas += [
 ('../prompts/prompt_nd.yml', 'prompts/'), 
 ('../README.md', '.')]
 noScribe_datas += collect_data_files('customtkinter')
-noScribe_datas += collect_data_files('noScribe.plugins', includes=['local_nemotron/backend.json', 'local_whisper/backend.json'])
+noScribe_datas += collect_data_files('noScribe.plugins', includes=['local_cohere/backend.json', 'local_nemotron/backend.json', 'local_whisper/backend.json'])
 noScribe_datas += copy_metadata('AdvancedHTMLParser')
 noScribe_datas += collect_data_files('faster_whisper')
 
@@ -43,6 +43,7 @@ noScribe_hiddenimports.append('librosa')  # its PyInstaller hook collects the la
 noScribe_hiddenimports.append('scipy._cyutility')  # imported from SciPy's Cython extensions
 noScribe_hiddenimports += collect_submodules('transformers.models.nemotron3_diarization')
 noScribe_hiddenimports += collect_submodules('transformers.models.nemotron_asr_streaming')
+noScribe_hiddenimports += collect_submodules('transformers.models.cohere_asr_v2')
 
 noScribe_a = Analysis(
     ['../noScribe/__main__.py'],

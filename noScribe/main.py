@@ -67,6 +67,7 @@ from .inference import (
     InferenceWorkerError,
     LOCAL_DIARIZATION_BACKEND,
     LOCAL_NEMOTRON_BACKEND,
+    LOCAL_TRANSCRIPTION_BACKENDS,
     LOCAL_WHISPER_BACKEND,
     LocalWorkerSettings,
     TranscriptionRequest,
@@ -211,7 +212,8 @@ languages = {
 suppported_locales = ["de", "en", "es", "fr", "it", "ja", "pt", "ru", "zh"]
 
 # config
-config_dir = appdirs.user_config_dir('noScribe')
+# NOSCRIBE_CONFIG_DIR lets tests and development runs use a separate configuration.
+config_dir = os.environ.get('NOSCRIBE_CONFIG_DIR') or appdirs.user_config_dir('noScribe')
 if not os.path.exists(config_dir):
     os.makedirs(config_dir)
 
@@ -3930,10 +3932,11 @@ class App(ctk.CTk):
         registry = getattr(self, 'inference_backend', None)
         if registry is not None:
             model = job.transcription_model if component == 'whisper' else job.diarization_model
-            expected_backend = {'whisper': LOCAL_WHISPER_BACKEND,
-                                'pyannote': LOCAL_DIARIZATION_BACKEND,
-                                'nemotron': LOCAL_NEMOTRON_BACKEND}.get(component)
-            if model.backend_id != expected_backend:
+            # 'whisper' is the transcription component, whichever local engine runs it.
+            expected_backends = {'whisper': LOCAL_TRANSCRIPTION_BACKENDS,
+                                 'pyannote': {LOCAL_DIARIZATION_BACKEND},
+                                 'nemotron': {LOCAL_NEMOTRON_BACKEND}}.get(component, set())
+            if model.backend_id not in expected_backends:
                 return False
             if registry.get(model.backend_id).settings.device != 'auto':
                 return False

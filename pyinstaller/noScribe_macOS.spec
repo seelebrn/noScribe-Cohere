@@ -14,7 +14,7 @@ binaries = []
 # PyInstaller's static analysis cannot follow -- declare it explicitly.
 hiddenimports = ['noScribe.main']
 datas += collect_data_files('faster_whisper')
-datas += collect_data_files('noScribe.plugins', includes=['local_nemotron/backend.json', 'local_whisper/backend.json'])
+datas += collect_data_files('noScribe.plugins', includes=['local_cohere/backend.json', 'local_nemotron/backend.json', 'local_whisper/backend.json'])
 
 
 sys.path.insert(0, str(Path(SPECPATH).parent))
@@ -25,6 +25,7 @@ hiddenimports.append('librosa')  # its PyInstaller hook collects the lazy module
 hiddenimports.append('scipy._cyutility')  # imported from SciPy's Cython extensions
 hiddenimports += collect_submodules('transformers.models.nemotron3_diarization')
 hiddenimports += collect_submodules('transformers.models.nemotron_asr_streaming')
+hiddenimports += collect_submodules('transformers.models.cohere_asr_v2')
 
 a = Analysis(
     ['../noScribe/__main__.py'],

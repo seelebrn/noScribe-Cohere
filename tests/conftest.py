@@ -1,8 +1,16 @@
+import os
+import tempfile
 from fractions import Fraction
 
 import av
 import numpy as np
 import pytest
+
+# noScribe.main reads and rewrites config.yml when it is imported. On Windows,
+# appdirs asks the shell for the folder, so overriding APPDATA does not protect
+# the user's real configuration. Point every test (and the subprocesses it
+# starts, which inherit the environment) at a throwaway folder instead.
+os.environ["NOSCRIBE_CONFIG_DIR"] = tempfile.mkdtemp(prefix="noscribe-test-config-")
 
 
 @pytest.fixture
