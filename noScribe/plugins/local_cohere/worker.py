@@ -97,8 +97,15 @@ def cohere_proc_entrypoint(args: dict, q):
             torch.set_num_threads(int(args.get("cpu_threads", 4)))
         dtype = torch.bfloat16 if device == "cuda" else torch.float32
         processor = AutoProcessor.from_pretrained(path, local_files_only=True)
-        model = AutoModelForSpeechSeq2Seq.from_pretrained(
-            path, dtype=dtype, device_map=device, local_files_only=True).eval()
+        # device_map loads the weights straight onto the GPU, but needs
+        # `accelerate`, which noScribe does not ship; without it, load on the
+        # CPU and move the model afterwards.
+        import importlib.util
+        load_kwargs = {"dtype": dtype, "local_files_only": True}
+        if device != "cpu" and importlib.util.find_spec("accelerate") is not None:
+            load_kwargs["device_map"] = device
+        model = AutoModelForSpeechSeq2Seq.from_pretrained(path, **load_kwargs)
+        model = model.to(device).eval()
 
         from .ctc_align import align_word_timestamps, install_fallback
         install_fallback(processor)

@@ -6,6 +6,9 @@ from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_submodules
 
 sys.path.insert(0, SPECPATH)
+# The project root must be importable before collect_data_files('noScribe.plugins')
+# below; otherwise, run from another folder, it silently collects nothing.
+sys.path.insert(0, str(Path(SPECPATH).parent))
 from collect_licenses import collect_license_files
 
 datas = [('../img/noScribeLogo.png', 'img/'), ('../img/graphic_sw.png', 'img/'), ('../LICENSE.txt', '.'), ('../prompts/prompt.yml', 'prompts/'), ('../prompts/prompt_nd.yml', 'prompts/'), ('../README.md', '.'), ('../trans', 'trans/')]
@@ -14,6 +17,8 @@ binaries = []
 # PyInstaller's static analysis cannot follow -- declare it explicitly.
 hiddenimports = ['PIL._tkinter_finder', 'noScribe.main']
 datas += collect_data_files('faster_whisper')
+# transformers >= 5.27 imports `kernels`, which reads _internals/python_depends.json
+datas += collect_data_files('kernels')
 datas += collect_data_files('noScribe.plugins', includes=['local_cohere/backend.json', 'local_nemotron/backend.json', 'local_whisper/backend.json'])
 
 # Add model files to `datas` if available. This way, it is possible to test the

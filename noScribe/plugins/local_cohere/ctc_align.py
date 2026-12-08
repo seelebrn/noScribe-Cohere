@@ -62,7 +62,9 @@ def _viterbi(log_probs: np.ndarray, targets: list[int], blank: int) -> np.ndarra
     path = np.empty(num_frames, dtype=np.int64)
     for t in range(num_frames - 1, -1, -1):
         path[t] = states[state]
-        state -= back[t, state]
+        # int(): with NumPy 2, subtracting an int8 would make `state` an int8,
+        # which overflows past 127 states (about 63 tokens).
+        state -= int(back[t, state])
     return path
 
 

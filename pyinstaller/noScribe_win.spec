@@ -9,6 +9,9 @@ from PyInstaller.utils.hooks import copy_metadata
 block_cipher = None
 project_root = os.path.abspath(os.path.join(SPECPATH, '..'))
 sys.path.insert(0, SPECPATH)
+# The project root must be importable before collect_data_files('noScribe.plugins')
+# below; otherwise, run from another folder, it silently collects nothing.
+sys.path.insert(0, project_root)
 from collect_licenses import collect_license_files
 
 # noScribe:
@@ -34,6 +37,8 @@ noScribe_datas += collect_data_files('customtkinter')
 noScribe_datas += collect_data_files('noScribe.plugins', includes=['local_cohere/backend.json', 'local_nemotron/backend.json', 'local_whisper/backend.json'])
 noScribe_datas += copy_metadata('AdvancedHTMLParser')
 noScribe_datas += collect_data_files('faster_whisper')
+# transformers >= 5.27 imports `kernels`, which reads _internals/python_depends.json
+noScribe_datas += collect_data_files('kernels')
 
 sys.path.insert(0, project_root)
 from noScribe.plugins.local_nemotron.assets import verify_model

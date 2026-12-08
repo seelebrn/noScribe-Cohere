@@ -218,6 +218,20 @@ def test_fallback_alignment_handles_repeated_labels():
         (0, 0, 1), (0, 2, 3), (1, 4, 6)]
 
 
+def test_fallback_alignment_handles_long_targets():
+    """Over 127 CTC states the backtrace once overflowed an int8 (NumPy 2)."""
+    import torch
+
+    num_labels, blank = 200, 10
+    targets = [i % 10 for i in range(num_labels)]   # no two equal neighbours
+    expected = [label for label in targets for label in (label, blank)]
+    log_probs = torch.full((1, len(expected), 11), -10.0)
+    for t, label in enumerate(expected):
+        log_probs[0, t, label] = 0.0
+    labels, _ = forced_align(log_probs, torch.tensor([targets]), blank=blank)
+    assert labels.tolist() == [expected]
+
+
 # --- desktop CPU retry -------------------------------------------------------
 
 def test_cohere_gpu_failure_is_retried_on_cpu(monkeypatch):
