@@ -1,0 +1,20 @@
+# Benchmark environment (Windows/Linux with NVIDIA GPU). For CPU-only machines,
+# replace the index URL below with https://download.pytorch.org/whl/cpu
+--index-url https://download.pytorch.org/whl/cu128
+--extra-index-url https://pypi.org/simple
+
+torch==2.8
+torchaudio==2.8
+faster-whisper
+av<19
+accelerate
+librosa>=0.11
+soundfile
+jiwer
+PyYAML
+psutil
+# Cohere Transcribe 2.0 support is on transformers' main branch (not yet in a release
+# at the time of writing). Install it separately:
+#   pip install "transformers @ git+https://github.com/huggingface/transformers"
+# (without the [torch,audio] extras: they would replace the CUDA torch with a CPU build)
+pyarrow  # reading SUMM-RE parquet files
